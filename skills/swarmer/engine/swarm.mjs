@@ -38,7 +38,7 @@ function report(z) {
   const L = [`${z.agents} agents, ${z.concurrent} at the same time, ${mins(z.minutes * MIN)}, ${z.runs.length} workflow run${z.runs.length > 1 ? 's' : ''}`];
   if (z.concurrent < z.agents) L.push(`Each agent makes about ${z.quota} job${z.quota > 1 ? 's' : ''} and hands its place to a fresh one. Room for about ${Math.round(z.room)} jobs.`);
   if (z.room < z.agents) L.push(`WARNING: with ${z.concurrent} at a time only about ${Math.round(z.room)} of the ${z.agents} agents will get a turn. Raise --concurrent (${Math.ceil(z.agents * JOB_MIN / Math.max(1, z.minutes - 5))} would do) or --hours.`);
-  L.push(`Estimate: worth about $${Math.round(z.usd).toLocaleString('en')} at API prices, about ${z.week < 1 ? 'less than 1' : Math.round(z.week)}% of one week on the $200 plan (from the numbers in the video, so take it as a rough size).`);
+  L.push(`Estimate: worth about $${Math.round(z.usd).toLocaleString('en')} at API prices, about ${z.week < 1 ? 'less than 1' : Math.round(z.week)}% of one week on the $200 plan (twice that share once the double usage of December 2026 is over; from the numbers in the video, so take it as a rough size).`);
   const free = freeMemMB(), need = z.concurrent * MB_PER_AGENT;
   L.push(`Memory: ${(free / 1024).toFixed(1)} GB free, the agents need very roughly ${need < 1024 ? need + ' MB' : (need / 1024).toFixed(1) + ' GB'} plus browsers.${need > free * 0.7 ? ' WARNING: close programs first or lower --concurrent.' : ''}`);
   return L.join('\n');

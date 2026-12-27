@@ -81,5 +81,5 @@ Sprints give you both: small ones while the idea moves, a big one when you love 
 
 `plan` uses the experiment's published numbers for Claude Opus 5.6: about $1,800 at API prices for 100
 agents in one hour, so $18 per agent-hour, and about 40% of one week on the $200 plan for $1,965 worth of
-runs. That was during a promotion with higher limits. It is a rough size, not a quote. The meter in the
+runs. That was while plans had double usage (until 3 January 2027, says the video), so without it the share is about twice as high. It is a rough size, not a quote. The meter in the
 dashboard counts the tokens Claude Code itself records.

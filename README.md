@@ -64,7 +64,9 @@ git, Chrome or Edge, and Claude Code.
 | Small and long | for example `--agents 5 --hours 20` | about $1,800 | about 37% |
 
 These are estimates from the experiment's published numbers ($18 per agent and
-hour), not measurements of Swarmer. `swarm plan` does the sum for any size and
+hour), not measurements of Swarmer. The weekly shares were measured while plans
+had double usage, until 3 January 2027 according to the video. Without it, count on
+twice the share. `swarm plan` does the sum for any size and
 checks your memory. `--max-usd 500` lands and freezes the game when that much
 is used.
 
