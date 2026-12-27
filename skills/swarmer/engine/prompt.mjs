@@ -22,7 +22,8 @@ T="${R}/.swarm/bin/team"
 "$T" N done "what changed"  when it is in the game and you saw it work. Then "$T" N next again
 "$T" N drop "why"           you cannot do it
 "$T" N say "text"           to your team. Also @7, @audio, @leads, @integrator, @director in front of the text
-"$T" N claim PATH           before you write a file that did not come with your job. A "NO" means: ask the owner, do not write
+"$T" N claim PATH           before you write a file that did not come with your job. A "NO" means: ask the owner, do not write.
+                           Run it alone and read the answer first; never put the edit into the same command
 "$T" N bug "title" "how to see it"     "$T" N job "title" --detail "..." --team T --files a,b --prio 0-4
 "$T" N help                 the rest (who, board, tools, shots, time)
 Every answer shows the time left and your new messages. Read them; if somebody asks you something, answer in one line. Keep messages short and rare: say what others must know to do their work, nothing else. No thanks, no status reports.

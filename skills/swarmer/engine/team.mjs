@@ -13,7 +13,7 @@ const post = async (p, body) => {
 };
 if (!/^\d+$/.test(as || '')) { console.log(`Your agent number comes first: ${mode} 17 ${mode === 'shot' ? '--steps "wait 2000; key w 800"' : 'next'}`); process.exit(2); }
 
-if (mode === 'team') { const r = await post('/team', { as: +as, argv: rest }); console.log(r.text); process.exit(r.error ? 1 : 0); }
+if (mode === 'team') { const r = await post('/team', { as: +as, argv: rest }); console.log(r.text); process.exit(r.error || /^NO\b/.test(r.text) ? 1 : 0); } // a NO stops "claim X && edit X"
 
 const a = flags(rest);
 if (a.help || a._[0] === 'help') {

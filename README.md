@@ -9,9 +9,9 @@
 ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 
-<img src="assets/fener.png" alt="Fener: a lighthouse beam sweeping over a stormy sea at night, seen from above" width="820">
+<img src="assets/fener.png" alt="Fener: a lighthouse on a small island leads a ship home with its beam, at night in the rain, while something with two pale eyes rises beside it" width="820">
 
-*Fener, made by four agents in fourteen minutes. [Its code is in this repository.](docs/games/fener)*
+*Fener, made by four agents in fourteen minutes. [Play it in your browser](https://egecan33.github.io/swarmer/games/fener/) or [read its code](docs/games/fener).*
 
 [Quick start](#quick-start) · [Modes](#modes) · [What a sprint looks like](#what-a-sprint-looks-like) · [Measured](#measured) · [How it works](#how-it-works) · [Türkçe](docs/KULLANIM-TR.md)
 
@@ -82,9 +82,26 @@ is used.
 
 ## Measured
 
-<!-- measured -->
-A first real sprint with four agents made [Fener](docs/games/fener), a small game about a lighthouse keeper.
-<!-- /measured -->
+One real sprint so far: [Fener](https://egecan33.github.io/swarmer/games/fener/), four agents, fourteen
+minutes, published exactly as it was when the clock ran out.
+
+| | |
+| --- | --- |
+| Jobs finished | 30 of 33; the clock cut the rest |
+| Looks at the running game | 63 by the agents, 5 by the hub, and it started every time |
+| Messages | 14 |
+| Worth at API prices | $10.68, about $11 per agent and hour |
+| Size | 14 files, 119 KB, no downloads |
+
+Played afterwards from the first screen to the ending, in real time: a scripted
+player that keeps the light on the nearest ship brings 7 of 14 home, one that
+does nothing brings none. No errors, and a new night starts from the ending.
+
+<img src="assets/fener-end.png" alt="The ending of Fener: a rose around the lighthouse shows where the player looked, and the text says: You never looked north. It did." width="820">
+
+With a thousand pretend agents, which talk to the hub like real ones but use no
+AI, one hub answered 409 calls a second. No call was refused and no job went
+out twice. **No sprint with 100 or 1000 real agents has been run yet.**
 
 What has been tested, how, and what has not, is in [`docs/VALIDATION.md`](docs/VALIDATION.md).
 

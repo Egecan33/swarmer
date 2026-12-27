@@ -88,7 +88,11 @@ async function rules() {
   // the command line against a running hub, with the folder given once
   const cli = path.join(tmp, 'cli'); swarm('new', cli, '--brief', 'x'); swarm('sprint', cli, '--agents', '2');
   const c = spawn(process.execPath, [path.join(E, 'swarm.mjs'), 'hub', cli], { stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise(r => c.stdout.once('data', r));
-  assert.match(swarm('watch', cli, '--minutes', '0.05'), /sprint 1: waiting/); assert.match(swarm('say', cli, '@all', 'hello'), /Sent to 0/); swarm('stop', cli); await new Promise(r => c.exitCode === null ? c.on('exit', r) : r());
+  assert.match(swarm('watch', cli, '--minutes', '0.05'), /sprint 1: waiting/); assert.match(swarm('say', cli, '@all', 'hello'), /Sent to 0/); 
+  // a refused claim ends with an error, so "claim X && edit X" stops there
+  const agent = (...a) => { try { return [0, execFileSync(process.execPath, [path.join(E, 'team.mjs'), 'team', ...a], { encoding: 'utf8', env: { ...process.env, SWARM_ROOT: cli } })]; } catch (e) { return [e.status, e.stdout]; } };
+  assert.equal(agent('1', 'claim', 'game/x.js')[0], 0); const [code, text] = agent('2', 'claim', 'game/x.js'); assert.equal(code, 1); assert.match(text, /^NO: game\/x.js belongs to agent 1/);
+  swarm('stop', cli); await new Promise(r => c.exitCode === null ? c.on('exit', r) : r());
   // a second sprint builds on the first
   assert.match(swarm('sprint', dir, '--agents', '3', '--hours', '2', '--feedback', 'Make the jump higher'), /Sprint 2/);
   const js = fs.readFileSync(path.join(dir, '.swarm', 'sprint-2', 'run-1.js'), 'utf8'); assert.match(js, /Make the jump higher/);
