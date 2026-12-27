@@ -1,0 +1,13 @@
+[
+ "parts/beam/part.js",
+ "parts/deep/part.js",
+ "parts/input/part.js",
+ "parts/lighthouse/part.js",
+ "parts/night/part.js",
+ "parts/rocks/part.js",
+ "parts/screens/part.js",
+ "parts/sea/part.js",
+ "parts/ships/part.js",
+ "parts/sound/part.js",
+ "parts/view/part.js"
+]

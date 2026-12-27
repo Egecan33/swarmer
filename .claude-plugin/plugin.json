@@ -1,0 +1,5 @@
+{
+  "name": "swarmer",
+  "description": "Build a browser game with 100 or 1000 agents that share one folder, one job board and one clock, sprint after sprint.",
+  "version": "0.1.0"
+}

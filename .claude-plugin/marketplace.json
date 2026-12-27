@@ -1,0 +1,5 @@
+{
+  "name": "swarmer",
+  "owner": { "name": "swarmer" },
+  "plugins": [{ "name": "swarmer", "source": "./", "description": "Build a browser game with 100 or 1000 agents, sprint after sprint." }]
+}

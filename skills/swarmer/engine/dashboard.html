@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swarmer</title>
+<style>
+:root{--bg:#f3f1ea;--ink:#1d1f1c;--soft:#6a6d64;--line:#d6d3c6;--card:#fbfaf6;--work:#d9480f;--wait:#8fa39a;--gone:#c9c6b8;--empty:#e4e1d5;--ok:#2b7a4b;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161815;--ink:#eceae0;--soft:#9b9e92;--line:#32352f;--card:#1e211d;--work:#ff7a3d;--wait:#5f7a6e;--gone:#3f433b;--empty:#262923;--ok:#6cc492;--bad:#ff8a7d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1500px;margin:auto;padding:24px 28px 48px;display:grid;gap:26px}
+header{display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:end}
+h1{margin:0;font-size:30px;line-height:1.15;font-weight:650;text-wrap:balance}
+h2{margin:0 0 10px;font-size:15px;font-weight:650}
+.sub{color:var(--soft)}
+#clock{font-size:54px;line-height:1;font-weight:300;text-align:right}
+#track{grid-column:1/-1;position:relative;height:26px;background:var(--empty);display:flex;overflow:hidden;border-radius:4px}
+#track span{border-right:2px solid var(--bg);padding:3px 8px;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;z-index:1}
+#track span.now{color:var(--ink);font-weight:650}
+#fill{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--work) 26%,transparent);transition:width 1s linear}
+#facts{display:flex;flex-wrap:wrap;gap:8px 34px}
+#facts div b{display:block;font-size:23px;font-weight:600;line-height:1.2}
+#facts div{color:var(--soft);font-size:13px}
+#field{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cell),1fr));gap:3px}
+#field i{aspect-ratio:1;border-radius:2px;background:var(--empty)}
+#field i.s0{background:var(--gone)}#field i.s1{background:var(--wait)}#field i.s2{background:var(--work)}
+#field i.boss{outline:2px solid var(--ink);outline-offset:-2px}
+.key{display:flex;gap:18px;flex-wrap:wrap;color:var(--soft);font-size:13px;margin-top:10px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#who{min-height:1.5em;margin-top:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px}
+@media (max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}#clock{font-size:38px}main{padding:16px}}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--soft);font-size:13px}td.n,th.n{text-align:right;padding-right:0;padding-left:12px}
+.wrap{overflow-x:auto}
+#chat{max-height:430px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 14px}
+#chat p{margin:8px 0;overflow-wrap:anywhere}#chat b{font-weight:600}#chat .hub{color:var(--work)}
+#shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+#shots a{color:inherit;text-decoration:none;font-size:13px}#shots img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000;border-radius:4px;margin-bottom:4px}
+#health{font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+a.play{display:inline-block;background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:5px;text-decoration:none;font-weight:600}
+a:focus-visible{outline:3px solid var(--work);outline-offset:2px}
+#off{display:none;background:var(--bad);color:#fff;padding:8px 14px;border-radius:5px}
+</style>
+<main>
+  <div id="off" role="status" data-t="off"></div>
+  <header>
+    <div><h1 id="name">Swarmer</h1><div class="sub" id="sub"></div></div>
+    <div id="clock" aria-label="Kalan süre">--:--</div>
+    <div id="track"><div id="fill"></div><span style="width:8%" data-p="organize" data-t="p_organize"></span><span style="width:64%" data-p="build" data-t="p_build"></span><span style="width:20%" data-p="polish" data-t="p_polish"></span><span style="width:8%;border:0" data-p="land" data-t="p_land"></span></div>
+  </header>
+  <div id="facts"></div>
+  <div><a class="play" id="play" target="_blank" rel="noopener" data-t="play"></a> <span id="health"></span></div>
+  <section><h2 data-t="agents"></h2><div id="field"></div>
+    <div class="key"><span><i style="background:var(--work)"></i><b data-t="k_work" style="font-weight:400"></b></span><span><i style="background:var(--wait)"></i><b data-t="k_wait" style="font-weight:400"></b></span><span><i style="background:var(--gone)"></i><b data-t="k_gone" style="font-weight:400"></b></span><span><i style="background:var(--empty)"></i><b data-t="k_empty" style="font-weight:400"></b></span><span><i style="border:2px solid var(--ink)"></i><b data-t="k_boss" style="font-weight:400"></b></span></div>
+    <div id="who" class="sub" data-t="hover"></div></section>
+  <div class="cols">
+    <section><h2 data-t="teams"></h2><div class="wrap"><table><thead><tr><th data-t="c_team"></th><th class="n" data-t="c_lead"></th><th class="n" data-t="c_here"></th><th class="n" data-t="c_open"></th><th class="n" data-t="c_doing"></th><th class="n" data-t="c_done"></th></tr></thead><tbody id="teams"></tbody></table></div>
+      <h2 style="margin-top:24px" data-t="recent"></h2><div class="wrap"><table><tbody id="recent"></tbody></table></div></section>
+    <section><h2 data-t="chat"></h2><div id="chat" tabindex="0"></div></section>
+  </div>
+  <section><h2 data-t="shots"></h2><div id="shots"></div></section>
+</main>
+<script>
+const $ = q => document.querySelector(q), el = (t, x, c) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; };
+const TEXT = {
+  en: {"off": "The hub does not answer. What you see may be old.", "play": "Play the game as it is now", "agents": "Agents", "teams": "Teams", "recent": "Finished last", "chat": "Messages", "shots": "Latest pictures", "hover": "Point at a square to see who it is and what they do.", "p_organize": "Plan", "p_build": "Build", "p_polish": "Polish", "p_land": "Land", "c_team": "Team", "c_lead": "Lead", "c_here": "Here", "c_open": "Open", "c_doing": "In work", "c_done": "Done", "k_work": "on a job", "k_wait": "waiting for one", "k_gone": "did its part and left", "k_empty": "not started yet", "k_boss": "director, integrator, team lead", "waiting": "waiting for the first agent", "organize": "getting organized", "build": "building", "polish": "polishing, no new features", "land": "landing, only repairs", "frozen": "time is up, the folder is frozen", "director": "director", "integrator": "integrator", "lead": "team lead", "over": "done", "sub": "Sprint {0}, {1}. {2} agents, at most {3} at the same time.", "f_in": "agents here", "f_busy": "on a job", "f_turn": "have had a turn", "f_done": "jobs done", "f_open": "jobs open", "f_msg": "messages", "f_shot": "looks at the game", "f_slot": "browser places taken, {0} waiting", "f_usd": "at API prices", "f_cap": "at API prices, limit ${0}", "good": "Started in the last check, {0} fps", "badly": "Did not start in the last check: {0}", "release": "Release: {0}", "hub": "hub", "toteam": "to the team", "pic": "picture", "check": "check", "err": "{0} errors", "free": "has no job right now", "left": "has left", "w1": "Agent {0}{1}: {2}. {3} jobs done.", "w0": "Agent {0} has not started yet.", "teamof": "{0} team"},
+  tr: {"off": "Merkez cevap vermiyor. Görünen bilgiler eski olabilir.", "play": "Oyunun şu anki halini oyna", "agents": "Agentlar", "teams": "Takımlar", "recent": "Son biten işler", "chat": "Mesajlar", "shots": "Son ekran görüntüleri", "hover": "Bir kareye gel, kim olduğunu ve ne yaptığını gör.", "p_organize": "Plan", "p_build": "Yapım", "p_polish": "Cila", "p_land": "İniş", "c_team": "Takım", "c_lead": "Lider", "c_here": "Kişi", "c_open": "Bekleyen", "c_doing": "Sürüyor", "c_done": "Biten", "k_work": "iş başında", "k_wait": "sırada", "k_gone": "işini bitirip ayrıldı", "k_empty": "henüz başlamadı", "k_boss": "yönetmen, birleştirici, takım lideri", "waiting": "ilk agentı bekliyor", "organize": "plan yapılıyor", "build": "oyun yapılıyor", "polish": "cila: yeni özellik yok", "land": "iniş: sadece onarım", "frozen": "süre doldu, donduruldu", "director": "yönetmen", "integrator": "birleştirici", "lead": "takım lideri", "over": "bitti", "sub": "Sprint {0}, {1}. {2} agent, aynı anda en çok {3}.", "f_in": "agent içeride", "f_busy": "iş başında", "f_turn": "agent sıra aldı", "f_done": "iş bitti", "f_open": "iş açık", "f_msg": "mesaj", "f_shot": "oyun denemesi", "f_slot": "tarayıcı dolu, {0} bekliyor", "f_usd": "API fiyatıyla değeri", "f_cap": "API değeri, sınır ${0}", "good": "Son kontrolde açıldı, {0} kare/sn", "badly": "Son kontrolde açılmadı: {0}", "release": "Sürüm: {0}", "hub": "merkez", "toteam": "takımına", "pic": "ekran görüntüsü", "check": "kontrol", "err": "{0} hata", "free": "iş bekliyor", "left": "ayrıldı", "w1": "Agent {0}{1}: {2}. {3} iş bitirdi.", "w0": "Agent {0} henüz başlamadı.", "teamof": "{0} takımı"},
+};
+const LANG = (new URLSearchParams(location.search).get('lang') || navigator.language).startsWith('tr') ? 'tr' : 'en';
+const t = (k, ...v) => TEXT[LANG][k].replace(/\{(\d)\}/g, (_, i) => v[i]);
+document.documentElement.lang = LANG; document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); });
+const BOSS = { director: 1, integrator: 1, lead: 1 };
+let S, at = 0, cells = [];
+const fmt = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), p = n => String(n).padStart(2, '0'); return (h ? h + ':' : '') + p(Math.floor(s / 60) % 60) + ':' + p(s % 60); };
+const nf = n => n.toLocaleString(LANG);
+function clock() { if (!S) return; const run = S.startedAt && S.phase !== 'frozen', left = S.left - (run ? Date.now() - at : 0); $('#clock').textContent = S.phase === 'frozen' ? t('over') : fmt(left); $('#fill').style.width = S.phase === 'frozen' ? '100%' : S.startedAt ? Math.min(100, 100 * (1 - left / (S.endsAt - S.startedAt))) + '%' : 0; }
+function draw() {
+  document.title = `${S.name} · Swarmer`; $('#name').textContent = S.name;
+  $('#sub').textContent = t('sub', S.sprint, t(S.phase), nf(S.agents), nf(S.concurrent));
+  document.querySelectorAll('#track span').forEach(e => e.classList.toggle('now', e.dataset.p === S.phase));
+  const on = S.people.filter(p => p[1]), busy = S.people.filter(p => p[1] === 2);
+  $('#facts').replaceChildren(...[[nf(on.length), t('f_in')], [nf(busy.length), t('f_busy')], [`${nf(S.people.length)} / ${nf(S.agents)}`, t('f_turn')], [nf(S.jobs.done), t('f_done')], [nf(S.jobs.todo + S.jobs.doing), t('f_open')], [nf(S.says), t('f_msg')], [nf(S.shotCount), t('f_shot')], [`${S.slots[0]} / ${S.slots[1]}`, t('f_slot', S.slots[2])], ['$' + nf(Math.round(S.spend.usd * 100) / 100), S.maxUsd ? t('f_cap', nf(S.maxUsd)) : t('f_usd')]].map(([b, x]) => { const d = el('div', x); d.prepend(el('b', b)); return d; }));
+  $('#play').href = S.game;
+  $('#health').className = S.health ? (S.health.ok ? 'ok' : 'bad') : ''; $('#health').textContent = S.health ? (S.health.ok ? t('good', S.health.fps) : t('badly', S.health.error)) : '';
+  if (S.release) { $('#health').textContent += ' ' + t('release', S.release.dir); }
+  const f = $('#field');
+  if (cells.length !== S.agents) { f.style.setProperty('--cell', S.agents > 400 ? '15px' : S.agents > 60 ? '24px' : '44px'); cells = Array.from({ length: S.agents }, (_, i) => { const c = el('i'); c.dataset.i = i + 1; return c; }); f.replaceChildren(...cells); }
+  for (const [id, s, , role] of S.people) cells[id - 1].className = `s${s}${BOSS[role] ? ' boss' : ''}`;
+  $('#teams').replaceChildren(...S.teams.map(T => { const r = el('tr'), n = el('td', T.name); n.title = T.mission; r.append(n, ...[T.lead ?? '-', T.here, T.open, T.doing, T.done].map(x => el('td', x, 'n'))); return r; }));
+  $('#recent').replaceChildren(...S.recent.map(j => { const r = el('tr'), d = el('td', j.title); if (j.note) d.append(el('div', j.note, 'sub')); r.append(el('td', j.by), d); return r; }));
+  const c = $('#chat'), low = c.scrollHeight - c.scrollTop - c.clientHeight < 40;
+  c.replaceChildren(...S.chat.map(m => { const p = el('p'); p.append(el('b', m.from ? `${m.from}` : t('hub'), m.from ? '' : 'hub'), ` ${m.to || t('toteam')}: ${m.text}`); return p; })); if (low) c.scrollTop = c.scrollHeight;
+  const key = S.shots.map(s => s.file).join(); if (key !== draw.key) { draw.key = key; $('#shots').replaceChildren(...S.shots.filter(s => s.file).reverse().map(s => { const a = el('a'), i = el('img'); i.loading = 'lazy'; i.alt = s.label || t('pic'); a.href = i.src = '/' + s.file.split('/').map(encodeURIComponent).join('/'); a.target = '_blank'; a.append(i, `${s.as || t('hub')}: ${s.label || t('check')}${s.errors ? `, ${t('err', s.errors)}` : ''}`); return a; })); }
+  clock();
+}
+$('#field').addEventListener('pointerover', e => { const id = +e.target.dataset?.i; if (!id) return; const p = S.people.find(p => p[0] === id); $('#who').textContent = p ? t('w1', id, [BOSS[p[3]] && t(p[3]), p[2] && t('teamof', p[2])].filter(Boolean).map(x => ', ' + x).join(''), p[5] || t(p[1] ? 'free' : 'left'), p[4]) : t('w0', id); });
+async function poll() { try { S = await (await fetch('/state')).json(); at = Date.now(); $('#off').style.display = 'none'; draw(); } catch { $('#off').style.display = 'block'; } setTimeout(poll, document.hidden ? 5000 : 1500); }
+poll(); setInterval(clock, 500);
+</script>
+</html>
